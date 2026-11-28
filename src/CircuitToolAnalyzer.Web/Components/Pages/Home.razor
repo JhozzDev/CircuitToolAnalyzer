@@ -2,96 +2,86 @@
 
 <PageTitle>Circuit Tool Analyzer</PageTitle>
 
-<section class="hero">
-    <span class="badge badge-accent">Análisis nodal · Ley de corrientes de Kirchhoff</span>
-    <h1>Diseña un circuito y resuelve sus voltajes de nodo.</h1>
-    <p class="lead">
-        Define nodos y componentes (fuente de voltaje y resistencias), envíalos al solver
-        y obtén el voltaje de cada nodo aplicando KCL. Construido con C# / ASP.NET Core
-        y una interfaz Blazor.
-    </p>
-
-    <div class="hero-actions">
-        <a class="btn btn-primary" href="analyser">
-            Abrir analizador
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </a>
-        <a class="btn btn-ghost" href="#como-funciona">Cómo funciona</a>
+<section class="intro">
+    <div class="intro-copy">
+        <h1>Diseña el circuito y lee el voltaje.</h1>
+        <p>
+            Conecta fuentes y resistencias a través de nodos. El analizador aplica la ley de
+            corrientes de Kirchhoff y devuelve el voltaje de cada nodo.
+        </p>
+        <a class="action action-live" href="analyser">Abrir el analizador</a>
     </div>
 
-    <div class="hero-diagram" aria-hidden="true">
-        <div class="node-chip n-src">
-            <span class="dot"></span>V0
+    <div class="intro-sheet">
+        <div class="sheet-head data">E1 20 V, R1 10 Ω, R2 10 Ω</div>
+
+        <svg viewBox="0 0 560 280" class="schematic" role="img"
+             aria-label="Circuito de ejemplo: fuente de 20 V, dos resistencias de 10 ohmios y nodo V1 resuelto en 10 V">
+            <path class="circuit-base"
+                  d="M70 132 V70 H180 L190 58 L205 82 L220 58 L235 82 L250 58 L265 70 H400 V140 L388 152 L412 166 L388 180 L412 194 L400 206 V220 H70 V168" />
+            <path class="circuit-trace"
+                  d="M70 132 V70 H180 L190 58 L205 82 L220 58 L235 82 L250 58 L265 70 H400 V140 L388 152 L412 166 L388 180 L412 194 L400 206 V220 H70 V168" />
+
+            <circle class="source" cx="70" cy="150" r="18" />
+            <text class="source-sign" x="70" y="155" text-anchor="middle">±</text>
+            <circle class="junction" cx="400" cy="140" r="4.5" />
+
+            <path class="ground" d="M235 220 V232 M220 232 H250 M226 239 H244 M232 246 H238" />
+
+            <text class="svg-label" x="70" y="110" text-anchor="middle">E1</text>
+            <text class="svg-label" x="70" y="196" text-anchor="middle">20 V</text>
+            <text class="svg-label" x="222" y="42" text-anchor="middle">R1 10 Ω</text>
+            <text class="svg-label" x="418" y="136">V1</text>
+            <text class="svg-label" x="425" y="185">R2 10 Ω</text>
+            <text class="svg-label" x="235" y="263" text-anchor="middle">GND</text>
+
+            <rect class="meter-box" x="440" y="18" width="108" height="58" />
+            <text class="meter-cap" x="452" y="38">V1</text>
+            <text class="meter-value" x="452" y="60">10.00 V</text>
+        </svg>
+
+        <div class="sheet-foot">
+            <span>Trazo energizado del ejemplo cargado en el analizador.</span>
         </div>
-        <span class="wire">—</span>
-        <div class="comp-chip mono">R1 10Ω</div>
-        <span class="wire">—</span>
-        <div class="node-chip n-mid"><span class="dot"></span>V1</div>
-        <span class="wire">—</span>
-        <div class="comp-chip mono">R2 10Ω</div>
-        <span class="wire">—</span>
-        <div class="node-chip n-gnd"><span class="dot"></span>GND</div>
     </div>
 </section>
 
-<section class="features">
-    <article class="card feature">
-        <div class="feature-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 7 4-14 3 7h4" /></svg>
+<section class="flow">
+    <h2>Cómo se resuelve</h2>
+
+    <div class="flow-row">
+        <svg class="flow-glyph" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="9" />
+            <path d="M16 20h8M20 16v8" />
+        </svg>
+        <div>
+            <h3>Define la fuente y los nodos</h3>
+            <p>Elige el nodo de referencia y coloca la fuente de voltaje entre él y el resto del circuito.</p>
         </div>
-        <h3>Editor de circuitos</h3>
-        <p>Agrega y edita nodos y componentes. Marca la tierra, elige la fuente y conecta las resistencias.</p>
-    </article>
+    </div>
 
-    <article class="card feature">
-        <div class="feature-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><circle cx="12" cy="12" r="4" /></svg>
+    <div class="flow-row">
+        <svg class="flow-glyph" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M4 20h6l4-7 6 14 6-14 4 7h6" />
+        </svg>
+        <div>
+            <h3>Conecta las resistencias</h3>
+            <p>Cada resistencia une dos nodos. Sus conductancias alimentan la ecuación de corrientes del nodo a resolver.</p>
         </div>
-        <h3>Solver nodal (KCL)</h3>
-        <p>El motor calcula el voltaje del nodo desconocido a partir de las conductancias y las fuentes.</p>
-    </article>
+    </div>
 
-    <article class="card feature">
-        <div class="feature-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h10" /></svg>
+    <div class="flow-row">
+        <svg class="flow-glyph" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 4v9M8 13h24v20H8z" />
+            <path d="M13 27l5-8 4 5 5-7" />
+        </svg>
+        <div>
+            <h3>Lee el voltaje de nodo</h3>
+            <p>El solver devuelve el potencial de cada nodo y el editor destaca el nodo desconocido resuelto.</p>
         </div>
-        <h3>Resultados por nodo</h3>
-        <p>Voltajes etiquetados por nodo, con el nodo resuelto resaltado y unidades formateadas.</p>
-    </article>
-</section>
+    </div>
 
-<section id="como-funciona" class="how">
-    <h2>Cómo funciona</h2>
-    <ol class="steps">
-        <li>
-            <span class="step-num mono">01</span>
-            <div>
-                <h4>Define la topología</h4>
-                <p>Un nodo de tierra, una fuente de voltaje y una red de resistencias alrededor del nodo a resolver.</p>
-            </div>
-        </li>
-        <li>
-            <span class="step-num mono">02</span>
-            <div>
-                <h4>Envía al solver</h4>
-                <p>La app construye el DTO, llama al API <code class="mono">POST /api/CircuitAnalysis</code> y valida la respuesta.</p>
-            </div>
-        </li>
-        <li>
-            <span class="step-num mono">03</span>
-            <div>
-                <h4>Lee los voltajes</h4>
-                <p>Se muestran los voltajes de cada nodo en una tabla, con el nodo incógnito destacado.</p>
-            </div>
-        </li>
-    </ol>
-
-    <p class="note">
-        <strong>Nota:</strong> el solver actual resuelve <strong>un único nodo desconocido</strong>;
-        el editor valida y avisa cuando la topología excede esa capacidad.
+    <p class="limit-note">
+        El solver actual resuelve un nodo desconocido a la vez. El editor valida la topología antes de enviarla.
     </p>
 </section>

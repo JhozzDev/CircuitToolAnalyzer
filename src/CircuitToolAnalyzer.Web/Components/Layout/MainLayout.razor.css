@@ -1,71 +1,70 @@
-.app-shell {
+.shell {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
 }
 
-.app-bar {
+.topbar {
     position: sticky;
     top: 0;
-    z-index: 50;
-    height: var(--bar-h);
-    background: rgba(13, 18, 27, 0.82);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
+    z-index: 40;
+    height: 58px;
+    background: rgba(24, 35, 43, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
 }
 
-.app-main {
+.workspace {
     flex: 1;
     width: 100%;
-    max-width: 1240px;
+    max-width: 1180px;
     margin: 0 auto;
-    padding: 2rem 1.5rem 3rem;
+    padding: 2.5rem 1.75rem 3.5rem;
 }
 
-.app-footer {
+.footnote {
     display: flex;
     align-items: center;
-    gap: .6rem;
-    padding: 1.1rem 1.5rem;
-    border-top: 1px solid var(--border);
-    color: var(--text-dim);
-    font-size: .8rem;
-    max-width: 1240px;
-    margin: 0 auto;
+    gap: 1rem;
+    max-width: 1180px;
     width: 100%;
+    margin: 0 auto;
+    padding: 1rem 1.75rem 1.4rem;
+    border-top: 1px solid var(--line-soft);
+    color: var(--ink-dim);
+    font-size: 0.8rem;
 }
 
-.app-footer .grow { flex: 1; }
-.app-footer .sep { color: var(--border-strong); }
-.app-footer .muted { font-family: var(--mono); font-size: .75rem; }
+.footnote-rule {
+    width: 28px;
+    height: 1px;
+    background: var(--line);
+}
 
 @media (max-width: 640px) {
-    .app-main { padding: 1.25rem 1rem 2.5rem; }
-    .app-footer .muted { display: none; }
+    .workspace { padding: 1.6rem 1.1rem 2.5rem; }
+    .footnote { padding: 1rem 1.1rem; font-size: 0.75rem; }
 }
 
 #blazor-error-ui {
-    color-scheme: dark;
-    background: #2a1414;
-    border-top: 1px solid var(--danger);
-    color: #ffd9d9;
+    background: #2b1a17;
+    border-top: 2px solid var(--fault);
+    color: var(--ink);
     bottom: 0;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
     box-sizing: border-box;
     display: none;
     left: 0;
-    padding: 0.7rem 1.25rem;
+    padding: 0.75rem 1.2rem;
     position: fixed;
     width: 100%;
     z-index: 1000;
 }
 
-#blazor-error-ui .reload { color: var(--accent); }
+#blazor-error-ui .reload { color: var(--signal); }
 
 #blazor-error-ui .dismiss {
     cursor: pointer;
     position: absolute;
     right: 0.9rem;
-    top: 0.6rem;
+    top: 0.55rem;
 }

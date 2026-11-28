@@ -5,191 +5,195 @@
 @using System.Net.Http.Json
 @inject IHttpClientFactory HttpClientFactory
 
-<div class="analyser">
+<div class="editor-page">
     <header class="page-head">
-        <div class="page-head-copy">
-            <span class="badge badge-accent">Analizador</span>
-            <h1>Analizador de circuitos</h1>
-            <p>Define nodos y componentes, y resuelve los voltajes de nodo con análisis nodal (KCL).</p>
+        <div>
+            <h1>Hoja de circuito</h1>
+            <p>Edita nodos y componentes, y resuelve los voltajes de nodo.</p>
         </div>
-        <div class="page-head-actions">
-            <button class="btn btn-ghost" @onclick="LoadExample">Cargar ejemplo</button>
-            <button class="btn btn-primary" @onclick="RunAnalysis" disabled="@_isBusy">
+        <div class="head-actions">
+            <button class="action" @onclick="LoadExample">Cargar ejemplo</button>
+            <button class="action action-live" @onclick="RunAnalysis" disabled="@_isBusy">
                 @if (_isBusy)
                 {
-                    <span class="spinner" aria-hidden="true"></span>
-                    <span>Resolviendo…</span>
+                    <span class="mini-spinner" aria-hidden="true"></span>
+                    <span>Resolviendo</span>
                 }
                 else
                 {
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                     <span>Resolver</span>
                 }
             </button>
         </div>
     </header>
 
-    <div class="circuit-name card">
-        <label for="circuit-name">Nombre del circuito</label>
-        <input id="circuit-name" type="text" @bind="_circuitName" placeholder="Ej.: Divisor de voltaje" />
+    <div class="name-strip">
+        <label for="circuit-name">Circuito</label>
+        <input id="circuit-name" type="text" @bind="_circuitName" placeholder="Nombre del circuito" />
     </div>
 
     @if (_error is not null)
     {
-        <div class="banner banner-error" role="alert">
-            <span class="banner-icon">⚠</span>
+        <div class="notice notice-fault" role="alert">
+            <span class="notice-mark" aria-hidden="true"></span>
             <span>@_error</span>
-            <button class="btn btn-danger-ghost" @onclick="() => _error = null" aria-label="Cerrar">✕</button>
+            <button class="icon-button" @onclick="() => _error = null" aria-label="Cerrar">×</button>
         </div>
     }
 
     @if (_info is not null)
     {
-        <div class="banner banner-info" role="status">
-            <span class="banner-icon">ℹ</span>
+        <div class="notice notice-info" role="status">
+            <span class="notice-mark" aria-hidden="true"></span>
             <span>@_info</span>
-            <button class="btn btn-danger-ghost" @onclick="() => _info = null" aria-label="Cerrar">✕</button>
+            <button class="icon-button" @onclick="() => _info = null" aria-label="Cerrar">×</button>
         </div>
     }
 
-    <div class="analyser-grid">
-        <div class="editor">
-            <section class="card editor-card">
-                <div class="section-head">
-                    <h3>Nodos</h3>
+    <div class="bench">
+        <div class="sheet">
+            <section class="net-section">
+                <div class="section-top">
+                    <h2>Nodos</h2>
                     <div class="section-actions">
-                        <button class="btn btn-ghost btn-sm" @onclick="AddNode">＋ Nodo</button>
-                        <button class="btn btn-ghost btn-sm" @onclick="AddGroundNode">＋ Tierra</button>
+                        <button class="link-action" @onclick="AddNode">+ Nodo</button>
+                        <button class="link-action" @onclick="AddGroundNode">+ Tierra</button>
                     </div>
                 </div>
 
                 @if (_nodes.Count == 0)
                 {
-                    <p class="empty-hint">Aún no hay nodos. Agrega al menos dos (uno será la tierra).</p>
+                    <p class="sheet-hint">Agrega al menos dos nodos. Uno será la referencia a tierra.</p>
                 }
 
                 @foreach (var node in _nodes)
                 {
-                    <div class="node-row" @key="node.Id">
-                        <input class="node-name mono" type="text" @bind="node.Name" placeholder="Nombre del nodo" />
-                        <button type="button"
-                                class="gnd-toggle @(node.IsGround ? "on" : null)"
-                                @onclick="() => SetGround(node)"
-                                title="Marcar como tierra (GND)">
-                            <span class="dot"></span>GND
+                    <div class="netline" @key="node.Id">
+                        <svg class="node-glyph @(node.IsGround ? "earthed" : null)" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4.5" />
+                            @if (node.IsGround)
+                            {
+                                <path d="M12 16.5V19M8 19h8M10 21.5h4" />
+                            }
+                        </svg>
+                        <input class="designator" type="text" @bind="node.Name" placeholder="Nombre" aria-label="Nombre del nodo" />
+                        <button type="button" class="ref-toggle @(node.IsGround ? "on" : null)"
+                                @onclick="() => SetGround(node)" title="Usar como tierra">
+                            <span>GND</span>
                         </button>
-                        <button type="button" class="btn btn-danger-ghost" title="Eliminar nodo" @onclick="() => RemoveNode(node)">✕</button>
+                        <button type="button" class="icon-button" title="Eliminar nodo" @onclick="() => RemoveNode(node)">×</button>
                     </div>
                 }
             </section>
 
-            <section class="card editor-card">
-                <div class="section-head">
-                    <h3>Componentes</h3>
+            <section class="net-section">
+                <div class="section-top">
+                    <h2>Componentes</h2>
                     <div class="section-actions">
-                        <button class="btn btn-ghost btn-sm" @onclick="() => AddComponent(ComponentType.Resistor)">＋ Resistencia</button>
-                        <button class="btn btn-ghost btn-sm" @onclick="() => AddComponent(ComponentType.VoltageSource)">＋ Fuente V</button>
+                        <button class="link-action" @onclick="() => AddComponent(ComponentType.Resistor)">+ Resistencia</button>
+                        <button class="link-action" @onclick="() => AddComponent(ComponentType.VoltageSource)">+ Fuente</button>
                     </div>
                 </div>
 
                 @if (_components.Count == 0)
                 {
-                    <p class="empty-hint">Agrega una fuente de voltaje conectada a tierra y resistencias hacia el nodo a resolver.</p>
+                    <p class="sheet-hint">Agrega una fuente conectada a tierra y resistencias hacia el nodo a resolver.</p>
                 }
 
                 @foreach (var c in _components)
                 {
-                    <div class="comp-row" @key="c.Id">
-                        <div class="comp-main">
-                            <input class="comp-name mono" type="text" @bind="c.Name" placeholder="Nombre" title="Nombre del componente" />
-                            <select aria-label="Tipo de componente" @bind="c.Type">
-                                <option value="@ComponentType.Resistor">Resistencia</option>
-                                <option value="@ComponentType.VoltageSource">Fuente V</option>
-                            </select>
-                            <input class="comp-value mono" type="number" step="any" min="0" @bind="c.Value" title="Valor" />
-                            <span class="unit mono">@UnitFor(c.Type)</span>
+                    <div class="netline part" @key="c.Id">
+                        <svg class="part-glyph" viewBox="0 0 34 24" aria-hidden="true">
+                            @if (c.Type == ComponentType.Resistor)
+                            {
+                                <path d="M1 12h5l4-7 6 14 6-14 4 7h7" />
+                            }
+                            else
+                            {
+                                <circle cx="17" cy="12" r="8" />
+                                <path d="M13 12h8" />
+                            }
+                        </svg>
+
+                        <input class="designator" type="text" @bind="c.Name" placeholder="Nombre" aria-label="Nombre del componente" />
+
+                        <select class="part-type" aria-label="Tipo de componente" @bind="c.Type">
+                            <option value="@ComponentType.Resistor">Resistencia</option>
+                            <option value="@ComponentType.VoltageSource">Fuente</option>
+                        </select>
+
+                        <div class="amount">
+                            <input type="number" step="any" min="0" @bind="c.Value" aria-label="Valor" />
+                            <span class="unit">@UnitFor(c.Type)</span>
                         </div>
-                        <div class="comp-ends">
-                            <select class="mono" aria-label="Terminal A" @bind="c.NodeAId">
+
+                        <div class="ends">
+                            <select class="data" aria-label="Terminal A" @bind="c.NodeAId">
                                 @foreach (var n in _nodes)
                                 {
                                     <option value="@n.Id">@n.Name</option>
                                 }
                             </select>
-                            <span class="conn-sep mono">⇄</span>
-                            <select class="mono" aria-label="Terminal B" @bind="c.NodeBId">
+                            <span class="ends-rule" aria-hidden="true"></span>
+                            <select class="data" aria-label="Terminal B" @bind="c.NodeBId">
                                 @foreach (var n in _nodes)
                                 {
                                     <option value="@n.Id">@n.Name</option>
                                 }
                             </select>
-                            <button type="button" class="btn btn-danger-ghost" title="Eliminar componente" @onclick="() => RemoveComponent(c)">✕</button>
                         </div>
+
+                        <button type="button" class="icon-button" title="Eliminar componente" @onclick="() => RemoveComponent(c)">×</button>
                     </div>
                 }
 
-                <p class="mini-note">Selecciona la tierra con el nodo marcado <strong>GND</strong>. La fuente de voltaje debe conectar a tierra; el nodo incógnito será el único no fijado por la fuente.</p>
+                <p class="sheet-hint">La fuente debe conectar a tierra. El nodo restante será el desconocido.</p>
             </section>
         </div>
 
-        <aside class="results card">
-            <div class="section-head">
-                <h3>Resultados</h3>
-                <span class="badge badge-accent mono">@(_lastResponse?.Type ?? "—")</span>
+        <aside class="readout">
+            <div class="readout-top">
+                <h2>Lectura de nodos</h2>
+                <span class="readout-mode data">@(_lastResponse?.Type ?? "—")</span>
             </div>
+
+            <div class="readout-scale" aria-hidden="true"></div>
 
             @if (_isBusy)
             {
-                <div class="results-state">
-                    <span class="spinner spinner-lg" aria-hidden="true"></span>
-                    <p>Calculando voltajes de nodo…</p>
+                <div class="readout-state">
+                    <span class="mini-spinner" aria-hidden="true"></span>
+                    <p>Resolviendo el nodo…</p>
                 </div>
             }
             else if (_results.Count > 0 && _lastResponse is not null)
             {
-                <table class="vtable">
-                    <thead>
-                        <tr>
-                            <th>Nodo</th>
-                            <th class="right">Voltaje</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in _results)
-                        {
-                            <tr class="@(row.IsSolved ? "row-solved" : null)" title="ID @row.NodeId">
-                                <td>
-                                    <span class="node-label mono">@row.Label</span>
-                                    @if (row.IsSolved)
-                                    {
-                                        <span class="badge badge-success">resuelto</span>
-                                    }
-                                </td>
-                                <td class="right mono value">@row.Voltage.ToString("0.#####") V</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                <div class="readings">
+                    @foreach (var row in _results)
+                    {
+                        <div class="reading @(row.IsSolved ? "live" : null)" title="ID @row.NodeId">
+                            <span class="reading-tag data">@row.Label</span>
+                            <span class="reading-value data">@row.Voltage.ToString("0.00")<small>V</small></span>
+                            @if (row.IsSolved)
+                            {
+                                <span class="live-mark" aria-hidden="true"></span>
+                            }
+                        </div>
+                    }
+                </div>
 
-                <p class="result-hint">
-                    <span>⚡</span>
-                    <span>El voltaje del nodo <strong>resuelto</strong> se calcula por KCL sobre las conductancias conectadas.</span>
-                </p>
-                <p class="result-hint dim">
-                    Las etiquetas de nodo se infieren en el cliente; el API responde con identificadores (GUID).
+                <p class="readout-note">
+                    El nodo marcado se calcula por KCL sobre las conductancias conectadas. Las etiquetas se
+                    reconstruyen en el cliente porque el API responde con identificadores.
                 </p>
             }
             else
             {
-                <div class="results-state empty">
-                    <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
-                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 12h3M19 12h3" />
-                        <rect x="5" y="8" width="14" height="8" rx="1.5" />
-                        <path d="M9 8v8M15 8v8" />
+                <div class="readout-state empty">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="M6 24h8l5-9 8 18 5-9h10" />
                     </svg>
-                    <p>Define el circuito y presiona <strong>Resolver</strong>.</p>
+                    <p>Configura el circuito y pulsa <strong>Resolver</strong>.</p>
                 </div>
             }
         </aside>

@@ -1,25 +1,23 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="app-shell">
-    <header class="app-bar">
+<div class="shell">
+    <header class="topbar">
         <NavMenu />
     </header>
 
-    <main class="app-main">
+    <main class="workspace">
         @Body
     </main>
 
-    <footer class="app-footer">
-        <span>Circuit Tool Analyzer</span>
-        <span class="sep">·</span>
-        <span>Análisis nodal (KCL)</span>
-        <span class="grow"></span>
-        <span class="muted">demo técnica · .NET / Blazor</span>
+    <footer class="footnote">
+        <span>Análisis nodal por KCL</span>
+        <span class="footnote-rule"></span>
+        <span>Proyecto de portafolio en C# y Blazor</span>
     </footer>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
     Ha ocurrido un error no controlado.
     <a href="." class="reload">Recargar</a>
-    <span class="dismiss">🗙</span>
+    <span class="dismiss">×</span>
 </div>
